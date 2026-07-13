@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Firas Ben Katib — SOC Analyst &amp; DevSecOps</title>
+<meta name="description" content="Portfolio of Firas Ben Katib, cybersecurity engineering student — SOC, DevSecOps, AI applied to threat detection.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a1016;
+    --bg-1:#0d151d;
+    --panel:#111b24;
+    --panel-2:#15212b;
+    --border:#22323e;
+    --border-soft:#1a2732;
+    --text:#c7d3dc;
+    --text-dim:#7d8e9c;
+    --text-faint:#4f6273;
+    --cyan:#4fd1c5;
+    --amber:#f0a850;
+    --red:#e5626a;
+    --blue:#6fa8dc;
+    --mono:'JetBrains Mono', ui-monospace, monospace;
+    --sans:'IBM Plex Sans', system-ui, sans-serif;
+    --maxw:1080px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 600px at 85% -10%, rgba(79,209,197,0.06), transparent 60%),
+      radial-gradient(900px 500px at -10% 30%, rgba(111,168,220,0.05), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{color:inherit;}
+  ::selection{background:rgba(79,209,197,0.25); color:#fff;}
+
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px;}
+
+  .mono{font-family:var(--mono);}
+
+  /* ---------- Scanline / grid texture ---------- */
+  .grid-texture{
+    position:fixed; inset:0; pointer-events:none; z-index:0; opacity:0.35;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size:38px 38px;
+    mask-image: radial-gradient(1200px 700px at 50% 0%, black, transparent 75%);
+  }
+
+  /* ---------- Top status bar ---------- */
+  .statusbar{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    background:rgba(10,16,22,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border-soft);
+  }
+  .statusbar-inner{
+    max-width:var(--maxw); margin:0 auto; padding:0 24px;
+    display:flex; align-items:center; justify-content:space-between;
+    height:52px; font-family:var(--mono); font-size:12.5px; color:var(--text-dim);
+  }
+  .brand{
+    display:flex; align-items:center; gap:9px; color:var(--text); font-weight:600; letter-spacing:0.02em;
+  }
+  .dot{
+    width:7px; height:7px; border-radius:50%; background:var(--cyan);
+    box-shadow:0 0 0 3px rgba(79,209,197,0.15);
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1;} 50%{opacity:0.35;}
+  }
+  .statusbar nav{display:flex; gap:22px;}
+  .statusbar nav a{
+    text-decoration:none; color:var(--text-dim); font-size:12px; letter-spacing:0.03em; text-transform:uppercase;
+    transition:color .15s ease;
+  }
+  .statusbar nav a:hover{color:var(--cyan);}
+  .statusbar .clock{display:none;}
+  @media (min-width:720px){ .statusbar .clock{display:block;} }
+  .mobile-only-note{display:none;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative; z-index:1;
+    padding:150px 0 90px;
+  }
+  .console{
+    border:1px solid var(--border);
+    background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 30px 60px -30px rgba(0,0,0,0.6);
+  }
+  .console-titlebar{
+    display:flex; align-items:center; gap:8px;
+    padding:11px 16px; border-bottom:1px solid var(--border-soft);
+    background:rgba(255,255,255,0.015);
+  }
+  .tl-dot{width:10px; height:10px; border-radius:50%;}
+  .tl-dot.r{background:#e5626a55; border:1px solid #e5626a88;}
+  .tl-dot.y{background:#f0a85055; border:1px solid #f0a85088;}
+  .tl-dot.g{background:#4fd1c555; border:1px solid #4fd1c588;}
+  .console-titlebar span{
+    margin-left:10px; font-family:var(--mono); font-size:11.5px; color:var(--text-faint);
+  }
+  .console-body{padding:34px 30px 30px;}
+
+  .prompt-line{
+    font-family:var(--mono); font-size:13px; color:var(--text-faint); margin-bottom:18px;
+    display:flex; gap:8px; flex-wrap:wrap;
+  }
+  .prompt-line .p1{color:var(--cyan);}
+  .prompt-line .p2{color:var(--blue);}
+
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--amber); margin-bottom:14px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:"▍"; color:var(--amber);}
+
+  h1.name{
+    font-family:var(--sans); font-weight:700; font-size:clamp(34px, 5.6vw, 56px);
+    margin:0 0 6px; color:#eef3f6; letter-spacing:-0.01em; line-height:1.05;
+  }
+  .role-line{
+    font-family:var(--mono); font-size:clamp(13.5px, 2vw, 16px); color:var(--text-dim); margin-bottom:22px;
+  }
+  .role-line .sep{color:var(--text-faint); margin:0 6px;}
+
+  .lede{
+    max-width:640px; color:var(--text-dim); font-size:15.5px; margin-bottom:28px;
+  }
+  .lede strong{color:var(--text); font-weight:600;}
+
+  .cta-row{display:flex; gap:12px; flex-wrap:wrap; margin-bottom:30px;}
+  .btn{
+    font-family:var(--mono); font-size:13px; padding:11px 18px; border-radius:6px;
+    text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+    border:1px solid var(--border); transition:all .18s ease;
+  }
+  .btn.primary{background:var(--cyan); color:#06201d; border-color:var(--cyan); font-weight:600;}
+  .btn.primary:hover{background:#69e0d5; transform:translateY(-1px);}
+  .btn.ghost{color:var(--text-dim); background:transparent;}
+  .btn.ghost:hover{color:var(--text); border-color:var(--text-faint); transform:translateY(-1px);}
+
+  .meta-chips{display:flex; flex-wrap:wrap; gap:9px 16px; font-family:var(--mono); font-size:12px; color:var(--text-faint);}
+  .meta-chips span{display:flex; align-items:center; gap:6px;}
+  .meta-chips svg{width:13px; height:13px; opacity:0.7;}
+
+  /* ---------- Ticker ---------- */
+  .ticker-wrap{
+    border-top:1px solid var(--border-soft);
+    background:rgba(0,0,0,0.18);
+    overflow:hidden; white-space:nowrap; padding:11px 0;
+  }
+  .ticker-track{
+    display:inline-block; padding-left:100%;
+    animation:ticker 34s linear infinite;
+    font-family:var(--mono); font-size:12px; color:var(--text-faint);
+  }
+  .ticker-track span{margin-right:46px;}
+  .ticker-track .sev{padding:1px 6px; border-radius:3px; font-size:10.5px; margin-right:6px;}
+  .sev-info{background:rgba(111,168,220,0.14); color:var(--blue);}
+  .sev-low{background:rgba(79,209,197,0.14); color:var(--cyan);}
+  .sev-med{background:rgba(240,168,80,0.14); color:var(--amber);}
+  .sev-high{background:rgba(229,98,106,0.14); color:var(--red);}
+  @keyframes ticker{ 0%{transform:translateX(0);} 100%{transform:translateX(-100%);} }
+
+  /* ---------- Section shell ---------- */
+  section{position:relative; z-index:1; padding:78px 0;}
+  .section-head{margin-bottom:38px;}
+  .section-tag{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--cyan); margin-bottom:10px; display:flex; align-items:center; gap:10px;
+  }
+  .section-tag::after{content:""; flex:1; height:1px; background:var(--border);}
+  .section-title{font-size:clamp(24px, 3.4vw, 32px); font-weight:700; color:#eef3f6; margin:0;}
+  .section-sub{color:var(--text-dim); font-size:14.5px; margin-top:8px; max-width:600px;}
+
+  /* ---------- About ---------- */
+  .about-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:36px;}
+  @media (max-width:780px){ .about-grid{grid-template-columns:1fr;} }
+  .about-text p{color:var(--text-dim); font-size:15px; margin:0 0 16px;}
+  .about-text strong{color:var(--text);}
+  .about-panel{
+    border:1px solid var(--border); border-radius:8px; background:var(--panel);
+    padding:20px 22px;
+  }
+  .about-panel-title{font-family:var(--mono); font-size:11.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-faint); margin-bottom:14px;}
+  .node-row{display:flex; gap:12px; padding:11px 0; border-top:1px dashed var(--border-soft);}
+  .node-row:first-of-type{border-top:none;}
+  .node-dot{width:8px; height:8px; border-radius:50%; background:var(--cyan); margin-top:6px; flex-shrink:0;}
+  .node-row.done .node-dot{background:var(--text-faint);}
+  .node-body .yr{font-family:var(--mono); font-size:11px; color:var(--text-faint);}
+  .node-body .ttl{font-size:13.5px; font-weight:600; color:var(--text); margin-top:1px;}
+  .node-body .sub{font-size:12.5px; color:var(--text-dim);}
+
+  /* ---------- Skills ---------- */
+  .skill-groups{display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:18px;}
+  .skill-card{
+    border:1px solid var(--border); border-radius:8px; background:var(--panel);
+    padding:20px;
+  }
+  .skill-card .hdr{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+  .skill-card .hdr .ic{
+    width:30px; height:30px; border-radius:6px; display:flex; align-items:center; justify-content:center;
+    background:rgba(79,209,197,0.1); color:var(--cyan); font-family:var(--mono); font-size:13px; font-weight:700;
+  }
+  .skill-card .hdr h3{font-size:14.5px; margin:0; color:var(--text);}
+  .tag-row{display:flex; flex-wrap:wrap; gap:7px;}
+  .tag{
+    font-family:var(--mono); font-size:11.5px; padding:4px 9px; border-radius:4px;
+    background:rgba(255,255,255,0.03); border:1px solid var(--border-soft); color:var(--text-dim);
+  }
+
+  /* ---------- Experience / timeline as log ---------- */
+  .log-list{border:1px solid var(--border); border-radius:8px; overflow:hidden; background:var(--panel);}
+  .log-entry{
+    padding:20px 22px; border-bottom:1px solid var(--border-soft);
+    display:grid; grid-template-columns:150px 1fr; gap:20px;
+  }
+  .log-entry:last-child{border-bottom:none;}
+  @media (max-width:680px){ .log-entry{grid-template-columns:1fr; gap:8px;} }
+  .log-time{font-family:var(--mono); font-size:12px; color:var(--text-faint); padding-top:2px;}
+  .log-time .badge{
+    display:inline-block; margin-bottom:8px; padding:2px 8px; border-radius:3px; font-size:10.5px; letter-spacing:0.05em;
+  }
+  .badge-critical{background:rgba(229,98,106,0.14); color:var(--red);}
+  .badge-info{background:rgba(111,168,220,0.14); color:var(--blue);}
+  .log-main .ttl{font-size:16px; font-weight:700; color:var(--text); margin:0 0 3px;}
+  .log-main .org{font-size:13px; color:var(--cyan); margin:0 0 10px; font-family:var(--mono);}
+  .log-main ul{margin:0; padding-left:18px; color:var(--text-dim); font-size:14px;}
+  .log-main ul li{margin-bottom:6px;}
+
+  /* ---------- Projects ---------- */
+  .case-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:18px;}
+  .case-card{
+    border:1px solid var(--border); border-radius:8px; background:var(--panel);
+    padding:22px; display:flex; flex-direction:column; gap:12px;
+    transition:border-color .18s ease, transform .18s ease;
+  }
+  .case-card:hover{border-color:var(--cyan); transform:translateY(-2px);}
+  .case-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+  .case-id{font-family:var(--mono); font-size:11px; color:var(--text-faint);}
+  .sev-pill{font-family:var(--mono); font-size:10.5px; padding:3px 8px; border-radius:3px; white-space:nowrap;}
+  .case-title{font-size:16px; font-weight:700; color:var(--text); margin:0;}
+  .case-desc{font-size:13.5px; color:var(--text-dim); margin:0; flex:1;}
+  .case-tags{display:flex; flex-wrap:wrap; gap:6px;}
+  .case-tags span{
+    font-family:var(--mono); font-size:10.5px; padding:3px 7px; border-radius:3px;
+    background:rgba(255,255,255,0.03); border:1px solid var(--border-soft); color:var(--text-faint);
+  }
+
+  /* ---------- Certifications ---------- */
+  .cert-list{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:14px;}
+  .cert-item{
+    border:1px solid var(--border); border-radius:8px; background:var(--panel);
+    padding:16px 18px; display:flex; gap:12px; align-items:flex-start;
+  }
+  .cert-check{
+    width:26px; height:26px; border-radius:50%; background:rgba(79,209,197,0.12); color:var(--cyan);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:13px; margin-top:2px;
+  }
+  .cert-item .ttl{font-size:14px; font-weight:600; color:var(--text); margin:0 0 2px;}
+  .cert-item .sub{font-size:12.5px; color:var(--text-faint); font-family:var(--mono);}
+
+  .lang-row{display:flex; flex-wrap:wrap; gap:14px; margin-top:30px;}
+  .lang-chip{
+    border:1px solid var(--border); border-radius:7px; padding:10px 16px; background:var(--panel);
+    font-family:var(--mono); font-size:12.5px; color:var(--text-dim); display:flex; gap:8px; align-items:center;
+  }
+  .lang-chip b{color:var(--text);}
+
+  /* ---------- Contact ---------- */
+  .contact-console{
+    border:1px solid var(--border); border-radius:10px; background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    padding:38px 34px; text-align:left;
+  }
+  .contact-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:18px; margin-top:26px;}
+  .contact-card{
+    border:1px solid var(--border-soft); border-radius:8px; padding:16px 18px; background:rgba(255,255,255,0.015);
+    text-decoration:none; display:flex; flex-direction:column; gap:4px; transition:border-color .15s ease;
+  }
+  .contact-card:hover{border-color:var(--cyan);}
+  .contact-card .lbl{font-family:var(--mono); font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.06em;}
+  .contact-card .val{font-size:14px; color:var(--text); font-weight:600;}
+
+  footer{
+    border-top:1px solid var(--border-soft); padding:26px 0; text-align:center;
+    font-family:var(--mono); font-size:11.5px; color:var(--text-faint);
+  }
+
+  /* reveal on scroll */
+  .reveal{opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  :focus-visible{outline:2px solid var(--cyan); outline-offset:2px;}
+</style>
+</head>
+<body>
+
+<div class="grid-texture" aria-hidden="true"></div>
+
+<header class="statusbar">
+  <div class="statusbar-inner">
+    <div class="brand"><span class="dot"></span> firas@soc-portfolio</div>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#experience">Log</a>
+      <a href="#projects">Projects</a>
+      <a href="#certifications">Certs</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="clock mono" id="liveClock">-- monitoring active --</div>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap" id="home">
+    <div class="console reveal">
+      <div class="console-titlebar">
+        <span class="tl-dot r"></span><span class="tl-dot y"></span><span class="tl-dot g"></span>
+        <span>wazuh-console — session active — Monastir, TN</span>
+      </div>
+      <div class="console-body">
+        <div class="prompt-line"><span class="p1">firas@soc</span><span>:</span><span class="p2">~$</span> whoami</div>
+        <div class="eyebrow">Open to Work · SOC / Infra / DevSecOps</div>
+        <h1 class="name">Firas Ben Katib</h1>
+        <div class="role-line">Cybersecurity Engineering Student<span class="sep">·</span>SOC Analyst in Training<span class="sep">·</span>DevSecOps</div>
+        <p class="lede">
+          4th-year engineering student at EPI Digital School, cybersecurity track. I split my time between
+          <strong>SIEM (Splunk, Wazuh)</strong>, <strong>DevSecOps pipelines</strong>, and <strong>AI-driven threat detection</strong> —
+          with one goal: turning network noise into an actionable signal.
+        </p>
+        <div class="cta-row">
+          <a class="btn primary" href="doc/CV_Firas_BenKatib.pdf" download>⬇ Download CV</a>
+          <a class="btn ghost" href="doc/CV_Firas_BenKatib.pdf" target="_blank" rel="noopener">View CV</a>
+          <a class="btn ghost" href="mailto:firasbenkatib21@gmail.com">Contact Me</a>
+          <a class="btn ghost" href="https://github.com/FIRASKTIB" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn ghost" href="https://linkedin.com/in/firas-ben-katib-cybersecurity" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+        <div class="meta-chips mono">
+          <span>📍 Monastir, Tunisia</span>
+          <span>✉ firasbenkatib21@gmail.com</span>
+          <span>☎ +216 55 589 161</span>
+        </div>
+      </div>
+      <div class="ticker-wrap" aria-hidden="true">
+        <div class="ticker-track">
+          <span><span class="sev sev-high">HIGH</span>808+ alerts generated — Nmap simulation detected by Wazuh</span>
+          <span><span class="sev sev-med">MED</span>CIS Benchmark Windows Server 2019 — score 70%, 16 findings</span>
+          <span><span class="sev sev-info">INFO</span>Jenkins CI/CD pipeline — SAST · DAST · SCA · Trivy scan queued</span>
+          <span><span class="sev sev-low">LOW</span>NVIDIA certification — AI for anomaly detection</span>
+          <span><span class="sev sev-high">HIGH</span>MITRE ATT&CK — Defense Evasion / Privilege Escalation detected</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="about">
+    <div class="section-head reveal">
+      <div class="section-tag">01 · Profile</div>
+      <h2 class="section-title">About</h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>
+          I'm a 4th-year engineering student specializing in <strong>cybersecurity</strong>, looking
+          for an internship in SOC analysis, infrastructure security, or DevSecOps. My playground:
+          <strong>network security</strong>, <strong>SIEM log analysis</strong>, and vulnerability assessment.
+        </p>
+        <p>
+          I like building labs end to end — deploy a SIEM, generate malicious traffic, watch the alerts
+          come in, then trace it back to remediation. That full loop, <strong>detect → analyze → respond</strong>,
+          is what pulled me toward blue team work and DevSecOps, where the same logic applies to CI/CD pipelines.
+        </p>
+        <p>
+          On the tooling side: <strong>Docker, Terraform, MITRE ATT&CK</strong>, and a bit of Power BI reporting
+          so the technical results stay readable for everyone.
+        </p>
+      </div>
+      <div class="about-panel reveal">
+        <div class="about-panel-title">// academic background</div>
+        <div class="node-row">
+          <div class="node-dot"></div>
+          <div class="node-body">
+            <div class="yr">Sep 2024 — Present</div>
+            <div class="ttl">Engineering Degree, Cybersecurity</div>
+            <div class="sub">EPI Digital School, Sousse</div>
+          </div>
+        </div>
+        <div class="node-row done">
+          <div class="node-dot"></div>
+          <div class="node-body">
+            <div class="yr">Sep 2022 — June 2024</div>
+            <div class="ttl">Preparatory Cycle MPSI/MPCI</div>
+            <div class="sub">IPEIM, Monastir</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="skills">
+    <div class="section-head reveal">
+      <div class="section-tag">02 · Stack</div>
+      <h2 class="section-title">Technical Skills</h2>
+      <p class="section-sub">Organized like an asset inventory: what I operate, what I monitor, what I build.</p>
+    </div>
+    <div class="skill-groups reveal">
+      <div class="skill-card">
+        <div class="hdr"><div class="ic">SOC</div><h3>Cybersecurity &amp; SOC</h3></div>
+        <div class="tag-row">
+          <span class="tag">Splunk</span><span class="tag">Wazuh</span><span class="tag">Log Analysis</span>
+          <span class="tag">Snort IDS/IPS</span><span class="tag">MITRE ATT&CK</span><span class="tag">Penetration Testing</span>
+          <span class="tag">pfSense</span><span class="tag">OpenVPN</span><span class="tag">Kali Linux</span>
+          <span class="tag">Nmap</span><span class="tag">Wireshark</span><span class="tag">Network Segmentation</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="hdr"><div class="ic">DEV</div><h3>DevSecOps &amp; Cloud</h3></div>
+        <div class="tag-row">
+          <span class="tag">Docker</span><span class="tag">Jenkins CI/CD</span><span class="tag">Terraform</span>
+          <span class="tag">SonarQube</span><span class="tag">OWASP ZAP</span><span class="tag">Trivy</span>
+          <span class="tag">Gitleaks</span><span class="tag">AWS Foundations</span><span class="tag">Active Directory</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="hdr"><div class="ic">AI</div><h3>AI / ML / Data</h3></div>
+        <div class="tag-row">
+          <span class="tag">ANN</span><span class="tag">CNN</span><span class="tag">TensorFlow</span>
+          <span class="tag">Scikit-learn</span><span class="tag">Pandas</span><span class="tag">Power BI</span>
+          <span class="tag">Anomaly Detection</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="hdr"><div class="ic">&lt;/&gt;</div><h3>Programmation &amp; Web</h3></div>
+        <div class="tag-row">
+          <span class="tag">Python</span><span class="tag">Java</span><span class="tag">C</span>
+          <span class="tag">React.js</span><span class="tag">Node.js</span><span class="tag">REST APIs</span>
+          <span class="tag">JWT</span><span class="tag">MySQL</span><span class="tag">MongoDB</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="experience">
+    <div class="section-head reveal">
+      <div class="section-tag">03 · Log</div>
+      <h2 class="section-title">Professional Experience</h2>
+    </div>
+    <div class="log-list reveal">
+      <div class="log-entry">
+        <div class="log-time">
+          <span class="badge badge-critical">CRITICAL</span><br>
+          June — August 2025
+        </div>
+        <div class="log-main">
+          <p class="ttl">AI Chatbot Developer (Intern)</p>
+          <p class="org">PURA Solutions — Sousse, Tunisia</p>
+          <ul>
+            <li>Designed and deployed an NLP chatbot for ISO compliance, cutting document search time by ~50% for internal teams.</li>
+            <li>Built the Python backend with NLP pipelines to analyze 100+ ISO control documents while applying OWASP standards.</li>
+            <li>Delivered end to end over an 8-week Agile cycle, within a cross-functional team.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="projects">
+    <div class="section-head reveal">
+      <div class="section-tag">04 · Closed Incidents</div>
+      <h2 class="section-title">Key Projects</h2>
+      <p class="section-sub">Each project, a case handled end to end — from deployment to remediation.</p>
+    </div>
+    <div class="case-grid reveal">
+
+      <div class="case-card">
+        <div class="case-top">
+          <span class="case-id">INC-2025-01</span>
+          <span class="sev-pill sev-high">HIGH</span>
+        </div>
+        <h3 class="case-title">SOC Blue Team Lab — Wazuh SIEM</h3>
+        <p class="case-desc">Deployed an all-in-one Wazuh stack (Manager + Indexer + Dashboard) on Ubuntu Server 24.04, with an agent on Windows Server 2019 / Active Directory. 808+ alerts generated via Nmap attack simulations from Kali Linux. Automatic MITRE ATT&CK detection and CIS Benchmark scoring: 70%, with 16 misconfigurations identified.</p>
+        <div class="case-tags">
+          <span>Wazuh 4.9.2</span><span>Ubuntu Server</span><span>Windows Server 2019</span><span>MITRE ATT&CK</span>
+        </div>
+      </div>
+
+      <div class="case-card">
+        <div class="case-top">
+          <span class="case-id">INC-2025-02</span>
+          <span class="sev-pill sev-high">HIGH</span>
+        </div>
+        <h3 class="case-title">DevSecOps Car Rental Platform</h3>
+        <p class="case-desc">Full Jenkins CI/CD pipeline: SCA, Gitleaks, SAST (SonarQube + Quality Gate), Docker build, Trivy scan, deployment, then DAST (OWASP ZAP). Terraform provisioning, Splunk monitoring, and Power BI dashboards.</p>
+        <div class="case-tags">
+          <span>Jenkins</span><span>Docker</span><span>Terraform</span><span>SonarQube</span><span>OWASP ZAP</span>
+        </div>
+      </div>
+
+      <div class="case-card">
+        <div class="case-top">
+          <span class="case-id">INC-2025-03</span>
+          <span class="sev-pill sev-med">MED</span>
+        </div>
+        <h3 class="case-title">AI-Based Cyber Threat Detection System</h3>
+        <p class="case-desc">Full ML pipeline (ANN vs CNN) for network intrusion classification, with a Streamlit dashboard showing real-time metrics and results.</p>
+        <div class="case-tags">
+          <span>Python</span><span>ANN</span><span>CNN</span><span>Streamlit</span>
+        </div>
+      </div>
+
+      <div class="case-card">
+        <div class="case-top">
+          <span class="case-id">INC-2025-04</span>
+          <span class="sev-pill sev-med">MED</span>
+        </div>
+        <h3 class="case-title">Secure Network Architecture with pfSense</h3>
+        <p class="case-desc">Multi-layer infrastructure with pfBlockerNG, Snort IDS/IPS, VPN, and firewall segmentation, validated through Kali Linux penetration testing with a remediation plan.</p>
+        <div class="case-tags">
+          <span>pfSense</span><span>Snort</span><span>OpenVPN</span><span>Kali Linux</span>
+        </div>
+      </div>
+
+      <div class="case-card">
+        <div class="case-top">
+          <span class="case-id">INC-2025-05</span>
+          <span class="sev-pill sev-low">LOW</span>
+        </div>
+        <h3 class="case-title">Network Analysis Tool &amp; Active Directory Lab</h3>
+        <p class="case-desc">Packet capture and ARP poisoning detection, an OWASP Top 10 vulnerable web app (XSS/SQLi), and a multi-domain AD lab with GPOs and privilege escalation detection.</p>
+        <div class="case-tags">
+          <span>Scapy</span><span>React</span><span>JWT</span><span>Windows Server</span><span>AD</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="wrap" id="certifications">
+    <div class="section-head reveal">
+      <div class="section-tag">05 · Verified</div>
+      <h2 class="section-title">Certifications &amp; Languages</h2>
+    </div>
+    <div class="cert-list reveal">
+      <div class="cert-item">
+        <div class="cert-check">✓</div>
+        <div><div class="ttl">Cisco CCNA1 &amp; CCNA2</div><div class="sub">Networking</div></div>
+      </div>
+      <div class="cert-item">
+        <div class="cert-check">✓</div>
+        <div><div class="ttl">Ethical Hacking</div><div class="sub">Offensive Security</div></div>
+      </div>
+      <div class="cert-item">
+        <div class="cert-check">✓</div>
+        <div><div class="ttl">AWS Academy Cloud Foundations</div><div class="sub">Cloud</div></div>
+      </div>
+      <div class="cert-item">
+        <div class="cert-check">✓</div>
+        <div><div class="ttl">NVIDIA — AI for Anomaly Detection</div><div class="sub">2024</div></div>
+      </div>
+    </div>
+    <div class="lang-row reveal">
+      <div class="lang-chip">🗣 Arabic — <b>Native</b></div>
+      <div class="lang-chip">🇫🇷 French — <b>C1 Fluent</b></div>
+      <div class="lang-chip">🇬🇧 English — <b>C1 Fluent</b></div>
+      <div class="lang-chip">🇩🇪 German — <b>A2 Elementary</b></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="contact">
+    <div class="contact-console reveal">
+      <div class="section-tag">06 · Connect</div>
+      <h2 class="section-title">Let's talk about your next SOC mission</h2>
+      <p class="section-sub">Available for an internship in SOC analysis, infrastructure security, or DevSecOps.</p>
+      <div class="contact-grid">
+        <a class="contact-card" href="mailto:firasbenkatib21@gmail.com">
+          <span class="lbl">Email</span><span class="val">firasbenkatib21@gmail.com</span>
+        </a>
+        <a class="contact-card" href="tel:+21655589161">
+          <span class="lbl">Phone</span><span class="val">+216 55 589 161</span>
+        </a>
+        <a class="contact-card" href="https://linkedin.com/in/firas-ben-katib-cybersecurity" target="_blank" rel="noopener">
+          <span class="lbl">LinkedIn</span><span class="val">firas-ben-katib-cybersecurity</span>
+        </a>
+        <a class="contact-card" href="https://github.com/FIRASKTIB" target="_blank" rel="noopener">
+          <span class="lbl">GitHub</span><span class="val">FIRASKTIB</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  © 2026 Firas Ben Katib — Monastir, Tunisia. Session closed cleanly, no critical alerts remaining.
+</footer>
+
+<script>
+  // live clock in status bar
+  const clockEl = document.getElementById('liveClock');
+  function tick(){
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2,'0');
+    const mm = String(d.getMinutes()).padStart(2,'0');
+    const ss = String(d.getSeconds()).padStart(2,'0');
+    clockEl.textContent = `● monitoring · ${hh}:${mm}:${ss}`;
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, {threshold:0.12});
+  revealEls.forEach(el=>io.observe(el));
+</script>
+
+</body>
+</html>
